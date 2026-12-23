@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>大学物理交互动画 | 郑州轻工业大学大学物理教学部</title>
+
+    <meta name="description"
+          content="郑州轻工业大学大学物理教学部交互动画教学平台，涵盖力学、电磁学、光学、热学、相对论和量子物理。">
+
+    <link rel="icon" href="badge.png">
+
+    <style>
+        /* ========================================
+           1. 全局样式
+        ======================================== */
+
+        :root {
+            --primary: #123b88;
+            --blue: #2166e8;
+            --navy: #071e49;
+            --text: #172b4d;
+            --muted: #687b97;
+            --background: #f4f7fc;
+            --border: #e3eaf5;
+            --white: #ffffff;
+            --radius: 18px;
+            --shadow: 0 6px 24px rgba(26, 62, 118, 0.055);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC",
+                         "Noto Sans SC", Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.7;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: inherit;
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible {
+            outline: 3px solid #4c91ff;
+            outline-offset: 4px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .container {
+            width: min(1180px, 90%);
+            margin: 0 auto;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* ========================================
+           2. 顶部校徽与导航
+        ======================================== */
+
+        .header {
+            background: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #e9eef7;
+            box-shadow: 0 2px 12px rgba(15, 43, 90, 0.035);
+        }
+
+        .header-inner {
+            min-height: 88px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        /*
+           针对附件中的第一张横版校名图片，
+           使用容器自动裁去上下白边。
+        */
+
+        .logo-box {
+            width: 270px;
+            aspect-ratio: 5 / 1;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .logo-box img {
+            position: absolute;
+            width: 140.7%;
+            max-width: none;
+            left: -15.6%;
+            top: -201%;
+            height: auto;
+        }
+
+        .logo-fallback {
+            font-size: 23px;
+            font-weight: 700;
+            color: #0b2b6f;
+            white-space: nowrap;
+        }
+
+        .brand-divider {
+            width: 1px;
+            height: 38px;
+            background: #d7dfed;
+        }
+
+        .department {
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #173b74;
+            white-space: nowrap;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .nav a, .nav button {
+            color: #526480;
+            font-size: 15px;
+            transition: color .25s;
+            white-space: nowrap;
+        }
+
+        .nav a:hover, .nav button:hover {
+            color: var(--blue);
+        }
+
+        .nav .active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-search {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* ========================================
+           3. 首页科技横幅
+        ======================================== */
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            background:
+                radial-gradient(
+                    ellipse at 82% 45%,
+                    rgba(20, 103, 209, .60),
+                    transparent 48%
+                ),
+                linear-gradient(
+                    110deg,
+                    #061a3d 0%,
+                    #0a2d67 60%,
+                    #0b3a80 100%
+                );
+            color: #fff;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(
+                    rgba(121, 188, 255, .045) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(121, 188, 255, .045) 1px,
+                    transparent 1px
+                );
+            background-size: 42px 42px;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        #particleCanvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .hero-inner {
+            position: relative;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 54px 0;
+        }
+
+        .hero-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #8acbff;
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 3px;
+            margin-bottom: 17px;
+        }
+
+        .hero-label::before {
+            content: "";
+            width: 32px;
+            height: 2px;
+            background: #55c9ff;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 4vw, 52px);
+            font-weight: 700;
+            line-height: 1.35;
+            letter-spacing: 3px;
+            margin-bottom: 13px;
+        }
+
+        .hero h1 span {
+            color: #80d9ff;
+        }
+
+        .hero-description {
+            color: #c3d9f8;
+            font-size: 17px;
+            letter-spacing: 3px;
+        }
+
+        .hero-stats {
+            margin-top: 31px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .stat {
+            display: flex;
+            align-items: baseline;
+            gap: 9px;
+        }
+
+        .stat strong {
+            font-family: Arial, sans-serif;
+            font-size: 32px;
+            font-weight: 500;
+            line-height: 1;
+        }
+
+        .stat span {
+            font-size: 14px;
+            color: #b2c9e9;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 28px;
+            background: rgba(255,255,255,.23);
+        }
+
+        /* ========================================
+           4. 横幅动态原子轨道
+        ======================================== */
+
+        .atom-art {
+            position: absolute;
+            right: 2%;
+            width: 45%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+        }
+
+        .atom-art svg {
+            width: 100%;
+            max-height: 340px;
+            overflow: visible;
+        }
+
+        .formula {
+            position: absolute;
+            font-family: "Times New Roman", serif;
+            font-style: italic;
+            font-size: 23px;
+            color: rgba(173, 220, 255, .36);
+            white-space: nowrap;
+            animation: floatFormula 7s ease-in-out infinite;
+        }
+
+        .formula-1 {
+            left: 3%;
+            top: 16%;
+        }
+
+        .formula-2 {
+            right: 0;
+            top: 25%;
+            animation-delay: -3s;
+        }
+
+        .formula-3 {
+            left: 9%;
+            bottom: 12%;
+            animation-delay: -5s;
+        }
+
+        .formula-4 {
+            right: 1%;
+            bottom: 13%;
+            animation-delay: -2s;
+        }
+
+        @keyframes floatFormula {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        /* ========================================
+           5. 学科区域标题及搜索框
+        ======================================== */
+
+        .content {
+            padding: 45px 0 72px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .section-title::before {
+            content: "";
+            width: 4px;
+            height: 27px;
+            border-radius: 4px;
+            background: linear-gradient(#195bd4, #49b2ff);
+        }
+
+        .section-title h2 {
+            font-size: 25px;
+            font-weight: 650;
+            letter-spacing: 1px;
+            color: #152e55;
+        }
+
+        .section-title span {
+            color: #91a1bb;
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .search-box {
+            width: 300px;
+            position: relative;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 17px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8496b2;
+            pointer-events: none;
+        }
+
+        .search-box input {
+            width: 100%;
+            height: 45px;
+            border: 1px solid #dfe7f3;
+            border-radius: 12px;
+            background: #fff;
+            padding: 0 38px 0 46px;
+            color: #253e60;
+            transition: .25s;
+            font-size: 14px;
+        }
+
+        .search-box input::placeholder {
+            color: #96a5bc;
+        }
+
+        .search-box input:focus {
+            border-color: #639bfc;
+            box-shadow: 0 0 0 4px rgba(71, 138, 255, .1);
+            outline: none;
+        }
+
+        /* ========================================
+           6. 六大学科卡片
+        ======================================== */
+
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 23px;
+        }
+
+        .subject-card {
+            position: relative;
+            min-height: 245px;
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 27px 28px 22px;
+            box-shadow: var(--shadow);
+            transition:
+                transform .3s ease,
+                box-shadow .3s ease,
+                border-color .3s ease;
+            display: flex;
+            flex-direction: column;
+            isolation: isolate;
+        }
+
+        .subject-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(
+                    circle at 92% 10%,
+                    var(--soft),
+                    transparent 55%
+                );
+            z-index: -1;
+        }
+
+        .subject-card::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform .35s;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 36px rgba(27, 66, 123, .12);
+            border-color: var(--accent);
+        }
+
+        .subject-card:hover::after {
+            transform: scaleX(1);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .subject-icon {
+            width: 65px;
+            height: 65px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            color: var(--accent);
+            background: var(--soft);
+            transition: transform .35s;
+        }
+
+        .subject-icon svg {
+            width: 45px;
+            height: 45px;
+        }
+
+        .subject-card:hover .subject-icon {
+            transform: scale(1.08);
+        }
+
+        .card-formula {
+            font-size: 23px;
+            font-family: "Times New Roman", serif;
+            font-style: italic;
+            color: var(--accent);
+            opacity: .58;
+            transition: opacity .3s;
+            white-space: nowrap;
+        }
+
+        .subject-card:hover .card-formula {
+            opacity: .95;
+        }
+
+        .subject-name {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+
+        .subject-name h3 {
+            color: #152e55;
+            font-size: 23px;
+            font-weight: 650;
+            letter-spacing: 1px;
+        }
+
+        .subject-name span {
+            color: #8393ac;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+        }
+
+        .subject-description {
+            color: #73839b;
+            font-size: 14px;
+            line-height: 1.75;
+            margin-bottom: 21px;
+        }
+
+        .card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid #edf1f7;
+        }
+
+        .card-count {
+            font-size: 14px;
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .card-count strong {
+            font-size: 18px;
+            margin-right: 3px;
+        }
+
+        .building {
+            color: #8b9ab0;
+            font-size: 13px;
+        }
+
+        .card-arrow {
+            width: 31px;
+            height: 31px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            background: var(--soft);
+            transition: all .3s;
+        }
+
+        .subject-card:hover .card-arrow {
+            color: white;
+            background: var(--accent);
+            transform: translateX(3px);
+        }
+
+        /* ========================================
+           7. 学科二级页面
+        ======================================== */
+
+        .detail-page {
+            padding: 32px 0 60px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 14px;
+            color: #8796af;
+        }
+
+        .breadcrumb a {
+            color: #48648b;
+        }
+
+        .breadcrumb a:hover {
+            color: var(--blue);
+        }
+
+        .detail-banner {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 37px 40px;
+            border-radius: 20px;
+            background: linear-gradient(115deg, #fff, var(--soft));
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 35px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .detail-banner .subject-icon {
+            width: 86px;
+            height: 86px;
+            border-radius: 23px;
+        }
+
+        .detail-banner .subject-icon svg {
+            width: 61px;
+            height: 61px;
+        }
+
+        .detail-banner h1 {
+            font-size: 31px;
+            font-weight: 650;
+            color: #142e56;
+        }
+
+        .detail-banner h1 small {
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            font-weight: 400;
+            margin-left: 12px;
+            color: var(--accent);
+        }
+
+        .detail-banner p {
+            color: #70829e;
+            font-size: 15px;
+        }
+
+        .detail-formula {
+            margin-left: auto;
+            font-family: "Times New Roman", serif;
+            font-size: 43px;
+            color: var(--accent);
+            opacity: .4;
+            font-style: italic;
+            white-space: nowrap;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #d8e4f5;
+            background: #fff;
+            border-radius: 10px;
+            padding: 9px 18px;
+            color: #315b99;
+            font-size: 14px;
+            transition: .25s;
+        }
+
+        .back-button:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ========================================
+           8. 动画列表
+        ======================================== */
+
+        .animation-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .animation-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            min-height: 120px;
+            background: #fff;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            transition: all .28s;
+        }
+
+        .animation-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 12px 30px rgba(28, 67, 129, .11);
+        }
+
+        .animation-number {
+            width: 53px;
+            height: 53px;
+            border-radius: 14px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            color: var(--accent);
+            background: var(--soft);
+            font-family: Arial, sans-serif;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .animation-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .animation-info h3 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1b355c;
+            margin-bottom: 5px;
+        }
+
+        .animation-info p {
+            color: #8797af;
+            font-size: 13px;
+        }
+
+        .play-button {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            padding: 9px 13px;
+            background: var(--soft);
+            color: var(--accent);
+            border-radius: 9px;
+            font-size: 13px;
+            transition: .25s;
+        }
+
+        .animation-card:hover .play-button {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            background: #fff;
+            border-radius: 18px;
+            padding: 65px 25px;
+            border: 1px dashed #d4e0f1;
+            color: #8092ae;
+        }
+
+        .empty-state svg {
+            color: #a6bce0;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            font-size: 21px;
+            color: #42618d;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .empty-state p {
+            font-size: 15px;
+        }
+
+        .result-summary {
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #6a7e9b;
+        }
+
+        .result-summary strong {
+            color: var(--blue);
+        }
+
+        /* ========================================
+           9. 页脚
+        ======================================== */
+
+        .footer {
+            background: #fff;
+            border-top: 1px solid var(--border);
+            padding: 30px 0;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .footer-brand img {
+            width: 55px;
+            height: 55px;
+            object-fit: contain;
+        }
+
+        .footer-brand h3 {
+            color: #244575;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .footer-brand p {
+            color: #8899b3;
+            font-size: 11px;
+            font-family: Arial, sans-serif;
+            letter-spacing: .7px;
+        }
+
+        .copyright {
+            font-size: 13px;
+            color: #8999b1;
+            text-align: right;
+        }
+
+        /* ========================================
+           10. 页面进入动画
+        ======================================== */
+
+        .fade-in {
+            animation: fadeIn .4s ease both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ========================================
+           11. 平板与手机适配
+        ======================================== */
+
+        @media (max-width: 1000px) {
+            .subject-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .animation-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .logo-box {
+                width: 225px;
+            }
+
+            .brand {
+                gap: 17px;
+            }
+
+            .department {
+                font-size: 17px;
+            }
+
+            .nav {
+                gap: 20px;
+            }
+
+            .atom-art {
+                right: 0;
+                opacity: .8;
+            }
+
+            .formula {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .header-inner {
+                min-height: 72px;
+            }
+
+            .logo-box {
+                width: 190px;
+            }
+
+            .brand {
+                gap: 12px;
+            }
+
+            .department {
+                font-size: 15px;
+                letter-spacing: 0;
+            }
+
+            .nav {
+                display: none;
+            }
+
+            .hero-inner {
+                min-height: 310px;
+            }
+
+            .hero-content {
+                padding: 44px 0;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+                letter-spacing: 1px;
+            }
+
+            .hero-label {
+                font-size: 10px;
+                letter-spacing: 1.5px;
+            }
+
+            .hero-description {
+                font-size: 15px;
+                letter-spacing: 1px;
+            }
+
+            .atom-art {
+                right: -65px;
+                width: 65%;
+                opacity: .3;
+            }
+
+            .formula {
+                display: none;
+            }
+
+            .content {
+                padding: 32px 0 48px;
+            }
+
+            .section-heading {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .section-title h2 {
+                font-size: 22px;
+            }
+
+            .section-title span {
+                font-size: 11px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .subject-grid {
+                gap: 16px;
+            }
+
+            .subject-card {
+                padding: 22px;
+            }
+
+            .card-formula {
+                font-size: 18px;
+            }
+
+            .detail-banner {
+                padding: 25px;
+                gap: 16px;
+            }
+
+            .detail-banner h1 {
+                font-size: 25px;
+            }
+
+            .detail-banner h1 small {
+                display: block;
+                margin-left: 0;
+                font-size: 14px;
+            }
+
+            .detail-banner p {
+                font-size: 13px;
+            }
+
+            .detail-formula {
+                display: none;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .copyright {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .subject-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-card {
+                min-height: 220px;
+            }
+
+            .hero h1 {
+                font-size: 31px;
+            }
+
+            .stat strong {
+                font-size: 28px;
+            }
+
+            .hero-stats {
+                gap: 20px;
+            }
+
+            .card-formula {
+                font-size: 23px;
+            }
+
+            .animation-card {
+                gap: 13px;
+                padding: 18px 15px;
+                min-height: 105px;
+            }
+
+            .animation-number {
+                width: 42px;
+                height: 42px;
+                font-size: 17px;
+            }
+
+            .animation-info h3 {
+                font-size: 16px;
+            }
+
+            .play-button {
+                padding: 9px;
+            }
+
+            .play-button span {
+                display: none;
+            }
+
+            .detail-banner .subject-icon {
+                width: 62px;
+                height: 62px;
+            }
+
+            .detail-banner .subject-icon svg {
+                width: 44px;
+                height: 44px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .logo-box {
+                width: 167px;
+            }
+
+            .department {
+                font-size: 14px;
+            }
+
+            .brand {
+                gap: 8px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .hero-label {
+                letter-spacing: 1px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .footer-brand h3 {
+                font-size: 14px;
+            }
+
+            .footer-brand p {
+                font-size: 9px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ============================================
+     顶部导航
+============================================ -->
+
+<header class="header">
+    <div class="container header-inner">
+
+        <a href="#home" class="brand">
+
+            <div class="logo-box">
+                <img src="logo.png"
+                     alt="郑州轻工业大学"
+                     onerror="
+                         this.parentElement.hidden = true;
+                         document.getElementById('logoFallback').hidden = false;
+                     ">
+            </div>
+
+            <span class="logo-fallback"
+                  id="logoFallback"
+                  hidden>
+                郑州轻工业大学
+            </span>
+
+            <div class="brand-divider"></div>
+
+            <div class="department">
+                大学物理教学部
+            </div>
+
+        </a>
+
+        <nav class="nav" aria-label="主导航">
+
+            <a href="#home" id="homeNav" class="active">
+                首页
+            </a>
+
+            <button class="nav-search"
+                    type="button"
+                    onclick="focusSearch()">
+
+                <svg width="18" height="18"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     aria-hidden="true">
+
+                    <circle cx="10.5" cy="10.5" r="7.5"/>
+                    <path d="M16 16L21 21"/>
+
+                </svg>
+
+                动画检索
+            </button>
+
+        </nav>
+
+    </div>
+</header>
+
+<main>
+
+    <!-- ========================================
+         首页
+    ======================================== -->
+
+    <div id="homePage">
+
+        <section class="hero" id="hero">
+
+            <canvas id="particleCanvas"
+                    aria-hidden="true"></canvas>
+
+            <div class="container hero-inner">
+
+                <div class="hero-content">
+
+                    <div class="hero-label">
+                        PHYSICS INTERACTIVE SIMULATIONS
+                    </div>
+
+                    <h1>大学物理<span>交互动画</span></h1>
+
+                    <p class="hero-description">
+                        探索物理规律，感受科学之美
+                    </p>
+
+                    <div class="hero-stats">
+
+                        <div class="stat">
+                            <strong id="subjectCount">6</strong>
+                            <span>学科模块</span>
+                        </div>
+
+                        <div class="stat-divider"></div>
+
+                        <div class="stat">
+                            <strong id="animationCount">11</strong>
+                            <span>交互动画</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- 动态原子轨道示意图 -->
+
+                <div class="atom-art" aria-hidden="true">
+
+                    <div class="formula formula-1">
+                        E = mc²
+                    </div>
+
+                    <div class="formula formula-2">
+                        F = ma
+                    </div>
+
+                    <div class="formula formula-3">
+                        E = hν
+                    </div>
+
+                    <div class="formula formula-4">
+                        pV = nRT
+                    </div>
+
+                    <svg viewBox="0 0 480 340"
+                         id="atomSvg"
+                         xmlns="http://www.w3.org/2000/svg">
+
+                        <defs>
+
+                            <radialGradient id="atomGlow">
+
+                                <stop offset="0%"
+                                      stop-color="#71d8ff"
+                                      stop-opacity=".65"/>
+
+                                <stop offset="100%"
+                                      stop-color="#71d8ff"
+                                      stop-opacity="0"/>
+
+                            </radialGradient>
+
+                            <radialGradient id="atomCore">
+
+                                <stop offset="0%"
+                                      stop-color="#ffffff"/>
+
+                                <stop offset="45%"
+                                      stop-color="#adf2ff"/>
+
+                                <stop offset="100%"
+                                      stop-color="#399eff"/>
+
+                            </radialGradient>
+
+                        </defs>
+
+                        <circle cx="240" cy="170" r="105"
+                                fill="url(#atomGlow)"
+                                opacity=".28"/>
+
+                        <circle cx="240" cy="170" r="138"
+                                fill="none"
+                                stroke="#8edaff"
+                                stroke-opacity=".14"
+                                stroke-dasharray="3 8"/>
+
+                        <circle cx="240" cy="170" r="157"
+                                fill="none"
+                                stroke="#8edaff"
+                                stroke-opacity=".08"/>
+
+                        <g stroke="#91e1ff"
+                           stroke-width="1.5"
+                           fill="none">
+
+                            <g>
+
+                                <ellipse cx="240" cy="170"
+                                         rx="153" ry="54"
+                                         opacity=".65"/>
+
+                                <circle cx="393" cy="170" r="5"
+                                        stroke="none"
+                                        fill="#a8f2ff">
+
+                                    <animate
+                                        attributeName="cx"
+                                        values="393;240;87;240;393"
+                                        dur="9s"
+                                        repeatCount="indefinite"
+                                        calcMode="spline"
+                                        keySplines=".37 0 .63 1;
+                                                    .37 0 .63 1;
+                                                    .37 0 .63 1;
+                                                    .37 0 .63 1"/>
+
+                                </circle>
+
+                            </g>
+
+                            <ellipse cx="240" cy="170"
+                                     rx="153" ry="54"
+                                     transform="rotate(60 240 170)"
+                                     opacity=".55"/>
+
+                            <ellipse cx="240" cy="170"
+                                     rx="153" ry="54"
+                                     transform="rotate(-60 240 170)"
+                                     opacity=".55"/>
+
+                        </g>
+
+                        <!-- 三条轨道上的运动粒子由JS统一控制 -->
+
+                        <g id="orbitParticles">
+
+                            <circle r="5.5"
+                                    fill="#c8f7ff"/>
+
+                            <circle r="5.5"
+                                    fill="#7de6ff"/>
+
+                            <circle r="5.5"
+                                    fill="#ffffff"/>
+
+                        </g>
+
+                        <circle cx="240" cy="170"
+                                r="32"
+                                fill="url(#atomGlow)"/>
+
+                        <circle cx="240" cy="170"
+                                r="13"
+                                fill="url(#atomCore)"/>
+
+                        <circle cx="240" cy="170"
+                                r="21"
+                                fill="none"
+                                stroke="#b6ecff"
+                                stroke-opacity=".4"/>
+
+                    </svg>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 学科模块 -->
+
+        <section class="container content" id="subjects">
+
+            <div class="section-heading">
+
+                <div class="section-title">
+
+                    <h2 id="sectionTitle">学科模块</h2>
+
+                    <span id="sectionEnglish">
+                        DISCIPLINES
+                    </span>
+
+                </div>
+
+                <div class="search-box">
+
+                    <svg width="19" height="19"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         aria-hidden="true">
+
+                        <circle cx="10.5" cy="10.5" r="7.5"/>
+                        <path d="M16 16L21 21"/>
+
+                    </svg>
+
+                    <input type="search"
+                           id="searchInput"
+                           placeholder="搜索物理动画、学科名称……"
+                           aria-label="搜索物理动画">
+
+                </div>
+
+            </div>
+
+            <div class="subject-grid" id="subjectGrid"></div>
+
+            <div id="searchResults"
+                 aria-live="polite"
+                 hidden></div>
+
+        </section>
+
+    </div>
+
+    <!-- ========================================
+         二级页面：物理动画列表
+    ======================================== -->
+
+    <div id="detailPage"
+         class="container detail-page"
+         hidden>
+
+        <div class="breadcrumb">
+
+            <a href="#home">首页</a>
+
+            <span>/</span>
+
+            <span id="breadcrumbName">力学</span>
+
+        </div>
+
+        <div id="detailBanner"
+             class="detail-banner"></div>
+
+        <div class="section-heading">
+
+            <div class="section-title">
+
+                <h2>交互动画</h2>
+
+                <span id="detailCount"></span>
+
+            </div>
+
+            <a href="#home" class="back-button">
+
+                <svg width="17" height="17"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <path d="M20 12H4M11 5L4 12L11 19"/>
+
+                </svg>
+
+                返回首页
+
+            </a>
+
+        </div>
+
+        <div id="animationList"></div>
+
+    </div>
+
+</main>
+
+<!-- ============================================
+     页脚
+============================================ -->
+
+<footer class="footer">
+
+    <div class="container footer-inner">
+
+        <div class="footer-brand">
+
+            <img src="badge.png"
+                 alt="郑州轻工业大学校徽"
+                 onerror="this.hidden=true">
+
+            <div>
+
+                <h3>郑州轻工业大学 · 大学物理教学部</h3>
+
+                <p>ZHENGZHOU UNIVERSITY OF LIGHT INDUSTRY</p>
+
+            </div>
+
+        </div>
+
+        <div class="copyright">
+
+            <p>
+                © <span id="year"></span>
+                郑州轻工业大学大学物理教学部
+            </p>
+
+            <p>大学物理交互动画教学平台</p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<script>
+
+    /* ============================================
+       一、六大学科原创SVG图标
+    ============================================ */
+
+    const icons = {
+
+        // 力学：天体轨道
+        mechanics: `
+            <svg viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <ellipse cx="32" cy="32"
+                         rx="27" ry="13"
+                         transform="rotate(-32 32 32)"/>
+
+                <circle cx="32" cy="32"
+                        r="9"
+                        fill="currentColor"
+                        fill-opacity=".14"/>
+
+                <circle cx="53" cy="15"
+                        r="4"
+                        fill="currentColor"/>
+
+                <path d="M9 14H21M15 8V20"/>
+
+                <circle cx="48" cy="49"
+                        r="2.2"
+                        fill="currentColor"/>
+
+            </svg>
+        `,
+
+        // 电磁学：磁铁与磁感线
+        electromagnetism: `
+            <svg viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.4"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M16 14V36
+                         A16 16 0 0 0 48 36
+                         V14H38V36
+                         A6 6 0 0 1 26 36
+                         V14Z"
+                      fill="currentColor"
+                      fill-opacity=".12"/>
+
+                <path d="M16 23H26M38 23H48"/>
+
+                <path d="M21 10Q32 0 43 10"
+                      stroke-dasharray="3 3"/>
+
+                <path d="M10 18C0 45 13 59 32 59
+                         C51 59 64 45 54 18"
+                      opacity=".5"
+                      stroke-dasharray="3 4"/>
+
+                <path d="M30 16L27 23H33L30 30"/>
+
+            </svg>
+        `,
+
+        // 光学：三棱镜与光的色散
+        optics: `
+            <svg viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M30 9L8 50H52Z"
+                      fill="currentColor"
+                      fill-opacity=".09"/>
+
+                <path d="M3 28H20L39 34"/>
+
+                <path d="M39 34L61 24"
+                      stroke="#ef6b67"/>
+
+                <path d="M39 34L61 31"
+                      stroke="#e6ad3e"/>
+
+                <path d="M39 34L61 38"
+                      stroke="#16af92"/>
+
+                <path d="M39 34L61 45"
+                      stroke="#4285ee"/>
+
+                <path d="M39 34L61 52"
+                      stroke="#9469dc"/>
+
+            </svg>
+        `,
+
+        // 热学：气体分子与温度
+        thermal: `
+            <svg viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2.2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="6" y="13"
+                      width="37" height="39"
+                      rx="5"/>
+
+                <circle cx="16" cy="24" r="3"/>
+                <circle cx="33" cy="29" r="3"/>
+                <circle cx="21" cy="42" r="3"/>
+
+                <path d="M20 21L26 17
+                         M28 26L23 31
+                         M25 39L32 36"/>
+
+                <path d="M49 37V13
+                         A4 4 0 0 1 57 13
+                         V37
+                         A8 8 0 1 1 49 37Z"
+                      fill="currentColor"
+                      fill-opacity=".1"/>
+
+                <path d="M53 23V43"/>
+
+                <circle cx="53" cy="44"
+                        r="3.5"
+                        fill="currentColor"/>
+
+            </svg>
+        `,
+
+        // 相对论：时空弯曲
+        relativity: `
+            <svg viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M5 17Q32 32 59 17"/>
+                <path d="M5 26Q32 50 59 26"/>
+                <path d="M5 35Q32 59 59 35"/>
+                <path d="M5 44Q32 64 59 44"/>
+
+                <path d="M11 13Q26 32 11 49"/>
+                <path d="M23 17Q32 35 23 54"/>
+                <path d="M41 17Q32 35 41 54"/>
+                <path d="M53 13Q38 32 53 49"/>
+
+                <circle cx="32" cy="22"
+                        r="9"
+                        fill="currentColor"
+                        fill-opacity=".22"
+                        stroke-width="2.2"/>
+
+            </svg>
+        `,
+
+        // 量子物理：原子轨道
+        quantum: `
+            <svg viewBox="0 0 64 64"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round">
+
+                <ellipse cx="32" cy="32"
+                         rx="27" ry="10"/>
+
+                <ellipse cx="32" cy="32"
+                         rx="27" ry="10"
+                         transform="rotate(60 32 32)"/>
+
+                <ellipse cx="32" cy="32"
+                         rx="27" ry="10"
+                         transform="rotate(-60 32 32)"/>
+
+                <circle cx="32" cy="32"
+                        r="5"
+                        fill="currentColor"/>
+
+                <circle cx="59" cy="32"
+                        r="2.7"
+                        fill="currentColor"/>
+
+                <circle cx="18.5" cy="8.6"
+                        r="2.7"
+                        fill="currentColor"/>
+
+            </svg>
+        `
+    };
+
+    /* ============================================
+       二、物理动画数据库
+
+       ★★★★★ 后期主要修改以下内容 ★★★★★
+
+       增加一个动画，只需要在相应学科的
+       items 数组中增加一条记录，例如：
+
+       {
+           name: "牛顿第二定律",
+           file: "newton-second-law.html"
+       }
+
+       首页动画总数及各学科动画数量会自动更新。
+    ============================================ */
+
+    const subjects = [
+
+        /* ---------- 01 力学 ---------- */
+
+        {
+            id: "mechanics",
+
+            name: "力学",
+
+            english: "Mechanics",
+
+            color: "#2465da",
+
+            soft: "#eaf2ff",
+
+            formula: "F = ma",
+
+            description: "研究物体的运动规律及其相互作用",
+
+            items: [
+
+                {
+                    name: "角动量守恒",
+                    file: "conservation-of-angular-momentum.html"
+                },
+
+                {
+                    name: "小球正碰",
+                    file: "direct-collision-experiment.html"
+                },
+
+                {
+                    name: "弹性与非弹性碰撞",
+                    file: "elastic-collisions-and-inelastic-collisions.html"
+                },
+
+                {
+                    name: "万有引力与天体轨道",
+                    file: "gravitational-orbital-simulation.html"
+                },
+
+                {
+                    name: "抛体运动",
+                    file: "Projectile-motion.html"
+                },
+
+                {
+                    name: "简谐振动",
+                    file: "Simple-Harmonic-Damped-Vibration-Simulation.html"
+                },
+
+                {
+                    name: "弹簧振子",
+                    file: "Spring-mass-oscillator-physical-demonstration-model.html"
+                }
+
+            ]
+        },
+
+        /* ---------- 02 电磁学 ---------- */
+
+        {
+            id: "electromagnetism",
+
+            name: "电磁学",
+
+            english: "Electromagnetism",
+
+            color: "#8055d8",
+
+            soft: "#f1ecff",
+
+            formula: "∇·E = ρ/ε₀",
+
+            description: "探索电场、磁场及电磁感应现象",
+
+            items: [
+
+                {
+                    name: "交流发电机模拟",
+                    file: "alternator.html"
+                },
+
+                {
+                    name: "电磁场中的带电粒子模拟",
+                    file: "Simulation-of-Charged-Particles-in-Magnetic-Field.html"
+                },
+
+                {
+                    name: "速度选择器",
+                    file: "Speed-selector.html"
+                }
+
+            ]
+        },
+
+        /* ---------- 03 光学 ---------- */
+
+        {
+            id: "optics",
+
+            name: "光学",
+
+            english: "Optics",
+
+            color: "#008e85",
+
+            soft: "#e2f7f3",
+
+            formula: "n₁ sin i = n₂ sin r",
+
+            description: "揭示光的传播、干涉、衍射与偏振规律",
+
+            items: [
+
+                // 以后在这里添加光学动画
+
+                // {
+                //     name: "杨氏双缝干涉",
+                //     file: "double-slit-interference.html"
+                // }
+
+            ]
+        },
+
+        /* ---------- 04 热学 ---------- */
+
+        {
+            id: "thermal",
+
+            name: "热学",
+
+            english: "Thermodynamics",
+
+            color: "#db781b",
+
+            soft: "#fff1e1",
+
+            formula: "pV = nRT",
+
+            description: "认识分子热运动与热力学基本规律",
+
+            items: [
+
+                {
+                    name: "理想气体等温变化",
+                    file: "Isothermal-process-of-an-ideal-gas.html"
+                }
+
+            ]
+        },
+
+        /* ---------- 05 相对论 ---------- */
+
+        {
+            id: "relativity",
+
+            name: "相对论",
+
+            english: "Relativity",
+
+            color: "#405bc7",
+
+            soft: "#eaf0ff",
+
+            formula: "E = mc²",
+
+            description: "探索高速运动下的时空与质能关系",
+
+            items: [
+
+                // 以后在这里添加相对论动画
+
+                // {
+                //     name: "时间膨胀",
+                //     file: "time-dilation.html"
+                // }
+
+            ]
+        },
+
+        /* ---------- 06 量子物理 ---------- */
+
+        {
+            id: "quantum",
+
+            name: "量子物理",
+
+            english: "Quantum Physics",
+
+            color: "#9850c5",
+
+            soft: "#f5ebfc",
+
+            formula: "E = hν",
+
+            description: "走进微观世界，理解量子现象与规律",
+
+            items: [
+
+                // 以后在这里添加量子物理动画
+
+                // {
+                //     name: "光电效应",
+                //     file: "photoelectric-effect.html"
+                // }
+
+            ]
+        }
+
+    ];
+
+    /* ============================================
+       三、公共图标
+    ============================================ */
+
+    const arrowIcon = `
+
+        <svg width="18" height="18"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M4 12H20M13 5L20 12L13 19"/>
+
+        </svg>
+    `;
+
+    const playIcon = `
+
+        <svg width="17" height="17"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="9"/>
+
+            <path d="M10 8L16 12L10 16Z"
+                  fill="currentColor"
+                  stroke="none"/>
+
+        </svg>
+    `;
+
+    const emptyIcon = `
+
+        <svg width="68" height="68"
+             viewBox="0 0 64 64"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="M24 8H40M27 8V25
+                     L11 50Q9 56 16 56H48
+                     Q55 56 53 50L37 25V8"/>
+
+            <path d="M20 36H44"/>
+
+            <circle cx="27" cy="45" r="2"/>
+
+            <circle cx="37" cy="49" r="2"/>
+
+            <path d="M48 9H58M53 4V14"/>
+
+        </svg>
+
+    `;
+
+    /* ============================================
+       四、页面变量
+    ============================================ */
+
+    const homePage =
+        document.getElementById("homePage");
+
+    const detailPage =
+        document.getElementById("detailPage");
+
+    const subjectGrid =
+        document.getElementById("subjectGrid");
+
+    const searchInput =
+        document.getElementById("searchInput");
+
+    const searchResults =
+        document.getElementById("searchResults");
+
+    const sectionTitle =
+        document.getElementById("sectionTitle");
+
+    const sectionEnglish =
+        document.getElementById("sectionEnglish");
+
+    const originalTitle =
+        "大学物理交互动画 | 郑州轻工业大学大学物理教学部";
+
+    /* ============================================
+       五、文本安全处理
+    ============================================ */
+
+    function escapeHTML(value) {
+
+        const element = document.createElement("span");
+
+        element.textContent = String(value);
+
+        return element.innerHTML;
+    }
+
+    /* ============================================
+       六、生成首页六大学科卡片
+    ============================================ */
+
+    function renderSubjects() {
+
+        const total = subjects.reduce(
+
+            (sum, subject) => sum + subject.items.length,
+
+            0
+        );
+
+        document.getElementById("subjectCount")
+            .textContent = subjects.length;
+
+        document.getElementById("animationCount")
+            .textContent = total;
+
+        subjectGrid.innerHTML = subjects.map(
+
+            (subject, index) => {
+
+                const count = subject.items.length;
+
+                const countHTML = count > 0
+
+                    ? `<span class="card-count">
+                           <strong>${count}</strong>
+                           个交互动画
+                       </span>`
+
+                    : `<span class="building">
+                           持续建设中
+                       </span>`;
+
+                return `
+
+                    <a href="#${subject.id}"
+                       class="subject-card fade-in"
+                       style="
+                           --accent:${subject.color};
+                           --soft:${subject.soft};
+                           animation-delay:${index * 0.055}s;
+                       ">
+
+                        <div class="card-top">
+
+                            <div class="subject-icon"
+                                 aria-hidden="true">
+
+                                ${icons[subject.id]}
+
+                            </div>
+
+                            <div class="card-formula">
+
+                                ${subject.formula}
+
+                            </div>
+
+                        </div>
+
+                        <div class="subject-name">
+
+                            <h3>${subject.name}</h3>
+
+                            <span>${subject.english}</span>
+
+                        </div>
+
+                        <p class="subject-description">
+
+                            ${subject.description}
+
+                        </p>
+
+                        <div class="card-bottom">
+
+                            ${countHTML}
+
+                            <span class="card-arrow">
+
+                                ${arrowIcon}
+
+                            </span>
+
+                        </div>
+
+                    </a>
+                `;
+            }
+
+        ).join("");
+    }
+
+    /* ============================================
+       七、生成单个动画卡片
+    ============================================ */
+
+    function createAnimationCard(item, subject, index) {
+
+        const number =
+            String(index + 1).padStart(2, "0");
+
+        return `
+
+            <a href="${escapeHTML(item.file)}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="animation-card fade-in"
+               aria-label="${escapeHTML(item.name)}，在新标签页打开"
+               style="
+                   --accent:${subject.color};
+                   --soft:${subject.soft};
+                   animation-delay:${Math.min(index, 8) * 0.04}s;
+               ">
+
+                <div class="animation-number">
+
+                    ${number}
+
+                </div>
+
+                <div class="animation-info">
+
+                    <h3>${escapeHTML(item.name)}</h3>
+
+                    <p>${subject.name} · 交互仿真动画</p>
+
+                </div>
+
+                <div class="play-button">
+
+                    ${playIcon}
+
+                    <span>开始演示</span>
+
+                </div>
+
+            </a>
+
+        `;
+    }
+
+    /* ============================================
+       八、进入学科二级页面
+    ============================================ */
+
+    function showSubject(subject) {
+
+        homePage.hidden = true;
+
+        detailPage.hidden = false;
+
+        document.getElementById("homeNav")
+            .classList.remove("active");
+
+        document.title =
+            subject.name +
+            " | 大学物理交互动画 | 郑州轻工业大学";
+
+        document.getElementById("breadcrumbName")
+            .textContent = subject.name;
+
+        const banner =
+            document.getElementById("detailBanner");
+
+        banner.style.setProperty(
+            "--accent",
+            subject.color
+        );
+
+        banner.style.setProperty(
+            "--soft",
+            subject.soft
+        );
+
+        banner.innerHTML = `
+
+            <div class="subject-icon" aria-hidden="true">
+
+                ${icons[subject.id]}
+
+            </div>
+
+            <div>
+
+                <h1>
+
+                    ${subject.name}
+
+                    <small>${subject.english}</small>
+
+                </h1>
+
+                <p>${subject.description}</p>
+
+            </div>
+
+            <div class="detail-formula">
+
+                ${subject.formula}
+
+            </div>
+
+        `;
+
+        document.getElementById("detailCount")
+            .textContent =
+                "共 " + subject.items.length + " 个动画";
+
+        const animationList =
+            document.getElementById("animationList");
+
+        if (subject.items.length === 0) {
+
+            animationList.innerHTML = `
+
+                <div class="empty-state fade-in">
+
+                    ${emptyIcon}
+
+                    <h3>教学资源建设中</h3>
+
+                    <p>
+                        ${subject.name}交互动画正在持续完善，
+                        敬请期待。
+                    </p>
+
+                </div>
+
+            `;
+
+        } else {
+
+            animationList.innerHTML = `
+
+                <div class="animation-grid">
+
+                    ${subject.items.map(
+
+                        (item, index) =>
+
+                            createAnimationCard(
+                                item,
+                                subject,
+                                index
+                            )
+
+                    ).join("")}
+
+                </div>
+
+            `;
+        }
+
+        updateMotion();
+
+        window.scrollTo({
+            top: 0,
+            behavior: "instant"
+        });
+    }
+
+    /* ============================================
+       九、返回首页
+    ============================================ */
+
+    function showHome() {
+
+        homePage.hidden = false;
+
+        detailPage.hidden = true;
+
+        document.title = originalTitle;
+
+        document.getElementById("homeNav")
+            .classList.add("active");
+
+        searchInput.value = "";
+
+        handleSearch();
+
+        requestAnimationFrame(() => {
+
+            resizeCanvas();
+
+            updateMotion();
+
+        });
+
+        window.scrollTo({
+            top: 0,
+            behavior: "instant"
+        });
+    }
+
+    /* ============================================
+       十、页面路由
+       支持浏览器的前进、后退和直接访问
+    ============================================ */
+
+    function handleRoute() {
+
+        const id =
+            location.hash.replace("#", "");
+
+        const subject =
+            subjects.find(item => item.id === id);
+
+        if (subject) {
+
+            showSubject(subject);
+
+        } else {
+
+            showHome();
+
+        }
+    }
+
+    /* ============================================
+       十一、实时搜索功能
+    ============================================ */
+
+    function handleSearch() {
+
+        const keyword =
+            searchInput.value.trim().toLowerCase();
+
+        if (!keyword) {
+
+            subjectGrid.hidden = false;
+
+            searchResults.hidden = true;
+
+            sectionTitle.textContent = "学科模块";
+
+            sectionEnglish.textContent = "DISCIPLINES";
+
+            return;
+        }
+
+        subjectGrid.hidden = true;
+
+        searchResults.hidden = false;
+
+        sectionTitle.textContent = "搜索结果";
+
+        sectionEnglish.textContent = "SEARCH RESULTS";
+
+        const results = [];
+
+        subjects.forEach(subject => {
+
+            subject.items.forEach(item => {
+
+                const text = [
+
+                    item.name,
+                    item.file,
+                    subject.name,
+                    subject.english
+
+                ].join(" ").toLowerCase();
+
+                if (text.includes(keyword)) {
+
+                    results.push({
+                        item,
+                        subject
+                    });
+                }
+            });
+        });
+
+        if (results.length === 0) {
+
+            searchResults.innerHTML = `
+
+                <div class="empty-state fade-in">
+
+                    ${emptyIcon}
+
+                    <h3>暂未找到相关动画</h3>
+
+                    <p>请尝试输入其他关键词。</p>
+
+                </div>
+
+            `;
+
+            return;
+        }
+
+        searchResults.innerHTML = `
+
+            <p class="result-summary">
+
+                为您找到
+
+                <strong>${results.length}</strong>
+
+                个相关交互动画
+
+            </p>
+
+            <div class="animation-grid">
+
+                ${results.map(
+
+                    (result, index) =>
+
+                        createAnimationCard(
+
+                            result.item,
+
+                            result.subject,
+
+                            index
+
+                        )
+
+                ).join("")}
+
+            </div>
+
+        `;
+    }
+
+    function focusSearch() {
+
+        if (homePage.hidden) {
+
+            location.hash = "home";
+
+        }
+
+        setTimeout(() => {
+
+            searchInput.scrollIntoView({
+
+                behavior: "smooth",
+
+                block: "center"
+
+            });
+
+            searchInput.focus({
+
+                preventScroll: true
+
+            });
+
+        }, 80);
+    }
+
+    searchInput.addEventListener(
+        "input",
+        handleSearch
+    );
+
+    searchInput.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Escape") {
+
+                searchInput.value = "";
+
+                handleSearch();
+
+                searchInput.blur();
+            }
+        }
+    );
+
+    /* ============================================
+       十二、深蓝横幅动态粒子背景
+    ============================================ */
+
+    const canvas =
+        document.getElementById("particleCanvas");
+
+    const ctx = canvas.getContext("2d");
+
+    const hero =
+        document.getElementById("hero");
+
+    const motionPreference = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    );
+
+    let particles = [];
+
+    let canvasWidth = 0;
+
+    let canvasHeight = 0;
+
+    let frameId = null;
+
+    let lastFrame = 0;
+
+    const orbitParticles =
+        document.querySelectorAll("#orbitParticles circle");
+
+    /*
+       删除SVG中的备用单轴动画，
+       统一通过椭圆轨道方程控制粒子位置。
+    */
+
+    const provisionalAnimation =
+        document.querySelector("#atomSvg animate");
+
+    if (provisionalAnimation) {
+
+        provisionalAnimation.parentElement.remove();
+
+    }
+
+    function resizeCanvas() {
+
+        if (homePage.hidden || !ctx) return;
+
+        canvasWidth = hero.clientWidth;
+
+        canvasHeight = hero.clientHeight;
+
+        const dpr =
+            Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.round(canvasWidth * dpr);
+
+        canvas.height = Math.round(canvasHeight * dpr);
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const particleCount =
+            Math.min(85, Math.max(30,
+                Math.floor(canvasWidth / 17)
+            ));
+
+        particles = Array.from(
+
+            { length: particleCount },
+
+            () => ({
+
+                x: Math.random() * canvasWidth,
+
+                y: Math.random() * canvasHeight,
+
+                vx: (Math.random() - 0.5) * 0.32,
+
+                vy: (Math.random() - 0.5) * 0.32,
+
+                radius: Math.random() * 1.5 + 0.5,
+
+                alpha: Math.random() * 0.42 + 0.18
+
+            })
+        );
+
+        drawParticles(0);
+
+        drawOrbits(0);
+    }
+
+    function drawParticles(step) {
+
+        if (!ctx) return;
+
+        ctx.clearRect(
+            0, 0,
+            canvasWidth, canvasHeight
+        );
+
+        particles.forEach(p => {
+
+            p.x += p.vx * step;
+
+            p.y += p.vy * step;
+
+            if (p.x < 0 || p.x > canvasWidth) {
+
+                p.vx *= -1;
+
+                p.x = Math.max(
+                    0, Math.min(canvasWidth, p.x)
+                );
+            }
+
+            if (p.y < 0 || p.y > canvasHeight) {
+
+                p.vy *= -1;
+
+                p.y = Math.max(
+                    0, Math.min(canvasHeight, p.y)
+                );
+            }
+
+            ctx.beginPath();
+
+            ctx.arc(
+                p.x, p.y,
+                p.radius,
+                0, Math.PI * 2
+            );
+
+            ctx.fillStyle =
+                `rgba(155,220,255,${p.alpha})`;
+
+            ctx.fill();
+        });
+
+        for (let i = 0; i < particles.length; i++) {
+
+            for (
+                let j = i + 1;
+                j < particles.length;
+                j++
+            ) {
+
+                const a = particles[i];
+
+                const b = particles[j];
+
+                const dx = a.x - b.x;
+
+                const dy = a.y - b.y;
+
+                const distance =
+                    Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < 125) {
+
+                    ctx.beginPath();
+
+                    ctx.moveTo(a.x, a.y);
+
+                    ctx.lineTo(b.x, b.y);
+
+                    ctx.strokeStyle =
+                        `rgba(126,201,255,${
+                            0.14 * (1 - distance / 125)
+                        })`;
+
+                    ctx.lineWidth = 0.8;
+
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    /* ============================================
+       十三、原子轨道装饰动画
+    ============================================ */
+
+    function drawOrbits(time) {
+
+        const rotations = [
+
+            0,
+
+            Math.PI / 3,
+
+            -Math.PI / 3
+
+        ];
+
+        const periods = [9000, 11000, 13000];
+
+        orbitParticles.forEach((particle, i) => {
+
+            const angle =
+
+                time / periods[i] * Math.PI * 2
+
+                + i * 2.1;
+
+            const x = 153 * Math.cos(angle);
+
+            const y = 54 * Math.sin(angle);
+
+            const rotation = rotations[i];
+
+            const px =
+
+                240 + x * Math.cos(rotation)
+
+                - y * Math.sin(rotation);
+
+            const py =
+
+                170 + x * Math.sin(rotation)
+
+                + y * Math.cos(rotation);
+
+            particle.setAttribute("cx", px);
+
+            particle.setAttribute("cy", py);
+
+        });
+    }
+
+    function animate(time) {
+
+        const elapsed = time - lastFrame;
+
+        // 限制为约30帧/秒，降低课堂电脑的负担
+
+        if (elapsed >= 1000 / 30) {
+
+            const step =
+                Math.min(elapsed / 16.67, 3);
+
+            lastFrame = time;
+
+            drawParticles(step);
+
+            drawOrbits(time);
+        }
+
+        frameId = requestAnimationFrame(animate);
+    }
+
+    function updateMotion() {
+
+        if (frameId !== null) {
+
+            cancelAnimationFrame(frameId);
+
+            frameId = null;
+        }
+
+        if (
+
+            !homePage.hidden &&
+
+            !document.hidden &&
+
+            !motionPreference.matches
+
+        ) {
+
+            lastFrame = performance.now();
+
+            frameId = requestAnimationFrame(animate);
+
+        } else if (!homePage.hidden) {
+
+            drawParticles(0);
+
+            drawOrbits(0);
+
+        }
+    }
+
+    /* ============================================
+       十四、初始化
+    ============================================ */
+
+    document.getElementById("year")
+        .textContent = new Date().getFullYear();
+
+    renderSubjects();
+
+    handleRoute();
+
+    window.addEventListener(
+        "hashchange",
+        handleRoute
+    );
+
+    window.addEventListener(
+        "resize",
+        resizeCanvas
+    );
+
+    document.addEventListener(
+        "visibilitychange",
+        updateMotion
+    );
+
+    if (motionPreference.addEventListener) {
+
+        motionPreference.addEventListener(
+            "change",
+            updateMotion
+        );
+    }
+
+</script>
+
+</body>
+</html>
